@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/controllers/image_classification_controller.dart';
 import 'package:foodlens_ai/controllers/my_camera_controller.dart';
+import 'package:foodlens_ai/services/image_classification_service.dart';
 import 'package:foodlens_ai/static/navigation_route.dart';
 import 'package:foodlens_ai/themes/material.dart';
 import 'package:foodlens_ai/ui/camera_screen.dart';
@@ -7,9 +9,19 @@ import 'package:foodlens_ai/ui/home_screen.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
   runApp(
     MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => MyCameraController())],
+      providers: [
+        Provider(create: (_) => ImageClassificationService()),
+        ChangeNotifierProvider(
+          create: (context) => ImageClassificationController(
+            context.read<ImageClassificationService>(),
+          ),
+        ),
+        ChangeNotifierProvider(create: (_) => MyCameraController()),
+      ],
       child: const MainApp(),
     ),
   );

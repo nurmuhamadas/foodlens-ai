@@ -1,5 +1,6 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/controllers/image_classification_controller.dart';
 import 'package:foodlens_ai/controllers/my_camera_controller.dart';
 import 'package:foodlens_ai/widgets/analysis_preview.dart';
 import 'package:provider/provider.dart';
@@ -13,27 +14,41 @@ class CameraScreen extends StatefulWidget {
 
 class _CameraScreenState extends State<CameraScreen> {
   late MyCameraController _controller;
+  late final imageClassModel = context.read<ImageClassificationController>();
 
   @override
   void initState() {
     super.initState();
 
+    _initializeCamera();
+  }
+
+  Future<void> _initializeCamera() async {
     if (mounted) {
       _controller = context.read<MyCameraController>();
-      _controller.initCamera();
+
+      await imageClassModel.init();
+
+      _controller.initCamera((cameraImage) async {
+        await imageClassModel.runClassification(cameraImage);
+      });
     }
   }
 
   @override
   void dispose() {
     _controller.closeCamera();
+    Future.microtask(() async => await imageClassModel.close());
 
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
+      appBar: AppBar(title: const Text('Camera')),
       body: SafeArea(
         child: Consumer<MyCameraController>(
           builder: (_, camera, _) {
@@ -41,86 +56,75 @@ class _CameraScreenState extends State<CameraScreen> {
               return const Center(child: CircularProgressIndicator());
             }
 
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                CameraPreview(camera.instance!),
-
-                Positioned(
-                  top: 16,
-                  left: 16,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: .15),
-                      shape: .circle,
-                    ),
-                    child: IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ),
-
-                Positioned(
-                  top: 16,
-                  right: 16,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: .15),
-                      shape: .circle,
-                    ),
-                    child: IconButton(
-                      onPressed: () => camera.switchCamera(),
-                      icon: const Icon(
-                        Icons.flip_camera_ios,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ),
-
-                Positioned(
-                  bottom: 32,
-                  left: 0,
-                  right: 0,
+            return CustomScrollView(
+              shrinkWrap: true,
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Column(
-                    mainAxisAlignment: .center,
                     children: [
-                      AnalysisPreview(
-                        value: 'Nasi Goreng',
-                        confidencesScore: 90.56,
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            CameraPreview(camera.instance!),
+                            Positioned(
+                              top: 12,
+                              left: 0,
+                              right: 0,
+                              child: Consumer<ImageClassificationController>(
+                                builder: (_, controller, _) {
+                                  final name = controller.classificationName;
+                                  final score = controller.classificationScore;
+
+                                  if (name == null || score == null) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return Column(
+                                    mainAxisAlignment: .center,
+                                    children: [
+                                      AnalysisPreview(
+                                        name: name,
+                                        confidencesScore: score.toDouble(),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-
-                      const SizedBox(height: 16),
-
-                      GestureDetector(
-                        onTap: () async {
-                          final file = await camera.takePicture();
-                          if (file != null && context.mounted) {
-                            // Handle captured image
-                            debugPrint('Picture saved to: ${file.path}');
-                          }
-                        },
-                        child: Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            shape: .circle,
-                            border: .all(color: Colors.white, width: 4),
-                            color: Colors.transparent,
-                          ),
-                          child: Center(
-                            child: Container(
-                              width: 56,
-                              height: 56,
-                              decoration: const BoxDecoration(
-                                shape: .circle,
-                                color: Colors.white,
+                      Container(
+                        width: .infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: GestureDetector(
+                          onTap: () async {
+                            final file = await camera.takePicture();
+                            if (file != null && context.mounted) {
+                              // Handle captured image
+                              debugPrint('Picture saved to: ${file.path}');
+                            }
+                          },
+                          child: Container(
+                            width: 72,
+                            height: 72,
+                            decoration: BoxDecoration(
+                              shape: .circle,
+                              border: .all(
+                                color: colorScheme.primary,
+                                width: 4,
+                              ),
+                              color: Colors.transparent,
+                            ),
+                            child: Center(
+                              child: Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  shape: .circle,
+                                  color: colorScheme.primary,
+                                ),
                               ),
                             ),
                           ),

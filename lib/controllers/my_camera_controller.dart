@@ -13,10 +13,16 @@ class MyCameraController extends ChangeNotifier {
   CameraController? _instance;
   CameraController? get instance => _instance;
 
-  Future<void> onNewCameraSelected(CameraDescription cameraDescription) async {
+  bool _isProcessing = false;
+
+  void initCamera(Function(CameraImage cameraImage)? onImage) async {
+    if (_cameras.isEmpty) {
+      _cameras = await availableCameras();
+    }
+
     final previousCameraController = _instance;
     final cameraController = CameraController(
-      cameraDescription,
+      _cameras.first,
       ResolutionPreset.medium,
       enableAudio: false,
       imageFormatGroup: Platform.isAndroid
@@ -29,17 +35,23 @@ class MyCameraController extends ChangeNotifier {
       await cameraController.initialize();
       _instance = cameraController;
       _isCameraInitialized = _instance!.value.isInitialized;
+
+      _instance?.startImageStream((CameraImage image) async {
+        if (_isProcessing) {
+          return;
+        }
+
+        _isProcessing = true;
+        if (onImage != null) {
+          await onImage(image);
+        }
+        _isProcessing = false;
+      });
+
       notifyListeners();
     } on CameraException catch (e) {
       log('Error initializing camera: $e');
     }
-  }
-
-  void initCamera() async {
-    if (_cameras.isEmpty) {
-      _cameras = await availableCameras();
-    }
-    await onNewCameraSelected(_cameras.first);
   }
 
   void closeCamera() async {
@@ -60,15 +72,5 @@ class MyCameraController extends ChangeNotifier {
       log('Error taking picture: $e');
       return null;
     }
-  }
-
-  void switchCamera() async {
-    if (_cameras.length < 2) return;
-    final currentCamera = _instance?.description;
-    final newCamera = _cameras.firstWhere(
-      (camera) => camera.lensDirection != currentCamera?.lensDirection,
-      orElse: () => _cameras.first,
-    );
-    await onNewCameraSelected(newCamera);
   }
 }

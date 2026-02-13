@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 class AnalysisPreview extends StatelessWidget {
-  final String value;
+  final String name;
   final double confidencesScore;
 
   const AnalysisPreview({
     super.key,
-    required this.value,
+    required this.name,
     required this.confidencesScore,
   });
 
@@ -36,18 +36,31 @@ class AnalysisPreview extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                value,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: .w700,
-                  color: colorScheme.primary,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                Text(
+                  name,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: .w700,
+                    color: colorScheme.primary,
+                    overflow: .ellipsis,
+                  ),
                 ),
-              ),
-              Text('${(confidencesScore).toStringAsFixed(2)}%'),
-            ],
+                Text(
+                  '${(confidencesScore * 100).toStringAsFixed(2)}% confidence',
+                  style: textTheme.bodyMedium?.copyWith(
+                    overflow: .ellipsis,
+                    color: switch (confidencesScore) {
+                      > 0.8 => Colors.green,
+                      > 0.5 => Colors.yellow,
+                      _ => Colors.red,
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
