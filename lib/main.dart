@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/static/navigation_route.dart';
 import 'package:foodlens_ai/themes/material.dart';
+import 'package:foodlens_ai/ui/home_screen.dart';
 
 void main() {
   runApp(const MainApp());
@@ -16,7 +18,7 @@ class MainApp extends StatelessWidget {
 
     return MaterialApp(
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
-      home: Scaffold(body: Center(child: Text('FoodLens AI!'))),
+      routes: {NavigationRoute.mainRoute.name: (context) => HomeScreen()},
     );
   }
 }
