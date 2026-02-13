@@ -1,5 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/controllers/image_crop_controller.dart';
 import 'package:foodlens_ai/static/navigation_route.dart';
+import 'package:foodlens_ai/widgets/action_button.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -50,67 +55,169 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 80,
-                ),
-                child: Container(
-                  width: .infinity,
-                  height: 300,
-                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: .circular(48),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withValues(alpha: 0.15),
-                        spreadRadius: 5,
-                        blurRadius: 20,
-                        offset: const Offset(0, 3),
+              child: Consumer<ImageCropController>(
+                builder: (context, cropController, _) {
+                  final croppedImagePath = cropController.croppedImagePath;
+
+                  if (croppedImagePath != null) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 24,
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.of(
-                              context,
-                            ).pushNamed(NavigationRoute.cameraRoute.name);
-                          },
-                          child: Center(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: colorScheme.primary,
-                                borderRadius: .circular(50),
-                              ),
-                              width: 100,
-                              height: 100,
-                              child: Icon(
-                                Icons.camera_alt,
-                                color: colorScheme.onPrimary,
-                                size: 36,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: .infinity,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: .circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withAlpha(38),
+                                  spreadRadius: 5,
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: .circular(24),
+                              child: Image.file(
+                                File(croppedImagePath),
+                                fit: .cover,
                               ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 24),
+                          Row(
+                            mainAxisAlignment: .spaceEvenly,
+                            children: [
+                              ActionButton(
+                                icon: Icons.delete_outline,
+                                label: 'Delete',
+                                color: Colors.red,
+                                onTap: () {
+                                  cropController.clear();
+                                },
+                              ),
+
+                              ActionButton(
+                                icon: Icons.camera_alt_outlined,
+                                label: 'Retake',
+                                color: colorScheme.primary,
+                                onTap: () {
+                                  cropController.clear();
+                                  Navigator.of(
+                                    context,
+                                  ).pushNamed(NavigationRoute.cameraRoute.name);
+                                },
+                              ),
+
+                              ActionButton(
+                                icon: Icons.crop,
+                                label: 'Recrop',
+                                color: colorScheme.primary,
+                                onTap: () async {
+                                  await cropController.cropImage();
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+
+                          SizedBox(
+                            width: .infinity,
+                            height: 56,
+                            child: FilledButton(
+                              onPressed: () {
+                                // TODO: Implement analyze functionality
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Analyzing image...'),
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                'Analyze',
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: .bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        'Scan Food',
-                        style: textTheme.titleLarge?.copyWith(
-                          fontWeight: .bold,
-                        ),
+                    );
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 80,
+                    ),
+                    child: Container(
+                      width: .infinity,
+                      height: 300,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 24,
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Try scanning your food to identify ingredients instantly',
-                        textAlign: .center,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: .circular(48),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withAlpha(38),
+                            spreadRadius: 5,
+                            blurRadius: 20,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.of(
+                                  context,
+                                ).pushNamed(NavigationRoute.cameraRoute.name);
+                              },
+                              child: Center(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primary,
+                                    borderRadius: .circular(50),
+                                  ),
+                                  width: 100,
+                                  height: 100,
+                                  child: Icon(
+                                    Icons.camera_alt,
+                                    color: colorScheme.onPrimary,
+                                    size: 36,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'Scan Food',
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: .bold,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Try scanning your food to identify ingredients instantly',
+                            textAlign: .center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:foodlens_ai/controllers/image_classification_controller.dart';
+import 'package:foodlens_ai/controllers/image_crop_controller.dart';
 import 'package:foodlens_ai/controllers/my_camera_controller.dart';
 import 'package:foodlens_ai/widgets/analysis_preview.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +18,7 @@ class CameraScreen extends StatefulWidget {
 class _CameraScreenState extends State<CameraScreen> {
   late MyCameraController _controller;
   late final imageClassModel = context.read<ImageClassificationController>();
+  late final imageCropController = context.read<ImageCropController>();
 
   @override
   void initState() {
@@ -35,6 +39,18 @@ class _CameraScreenState extends State<CameraScreen> {
     }
   }
 
+  Future<void> _takePictureAndCrop() async {
+    final file = await _controller.takePicture();
+    if (file != null && mounted) {
+      imageCropController.setOriginalImage(file.path);
+      await imageCropController.cropImage();
+
+      if (mounted && imageCropController.croppedImagePath != null) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
   @override
   void dispose() {
     _controller.closeCamera();
@@ -50,11 +66,13 @@ class _CameraScreenState extends State<CameraScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Camera')),
       body: SafeArea(
-        child: Consumer<MyCameraController>(
-          builder: (_, camera, _) {
+        child: Consumer2<MyCameraController, ImageCropController>(
+          builder: (_, camera, cropController, _) {
             if (!camera.isCameraInitialized || camera.instance == null) {
               return const Center(child: CircularProgressIndicator());
             }
+
+            final croppedImagePath = cropController.croppedImagePath;
 
             return CustomScrollView(
               shrinkWrap: true,
@@ -66,7 +84,15 @@ class _CameraScreenState extends State<CameraScreen> {
                       Expanded(
                         child: Stack(
                           children: [
-                            CameraPreview(camera.instance!),
+                            if (croppedImagePath != null)
+                              Center(
+                                child: Image.file(
+                                  File(croppedImagePath),
+                                  fit: .contain,
+                                ),
+                              )
+                            else
+                              CameraPreview(camera.instance!),
                             Positioned(
                               top: 12,
                               left: 0,
@@ -99,13 +125,9 @@ class _CameraScreenState extends State<CameraScreen> {
                         width: .infinity,
                         padding: const EdgeInsets.symmetric(vertical: 24),
                         child: GestureDetector(
-                          onTap: () async {
-                            final file = await camera.takePicture();
-                            if (file != null && context.mounted) {
-                              // Handle captured image
-                              debugPrint('Picture saved to: ${file.path}');
-                            }
-                          },
+                          onTap: cropController.isCropping
+                              ? null
+                              : _takePictureAndCrop,
                           child: Container(
                             width: 72,
                             height: 72,
@@ -123,7 +145,9 @@ class _CameraScreenState extends State<CameraScreen> {
                                 height: 56,
                                 decoration: BoxDecoration(
                                   shape: .circle,
-                                  color: colorScheme.primary,
+                                  color: cropController.isCropping
+                                      ? colorScheme.primary.withAlpha(128)
+                                      : colorScheme.primary,
                                 ),
                               ),
                             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foodlens_ai/controllers/image_classification_controller.dart';
+import 'package:foodlens_ai/controllers/image_crop_controller.dart';
 import 'package:foodlens_ai/controllers/my_camera_controller.dart';
 import 'package:foodlens_ai/services/image_classification_service.dart';
 import 'package:foodlens_ai/static/navigation_route.dart';
@@ -21,6 +22,7 @@ void main() {
           ),
         ),
         ChangeNotifierProvider(create: (_) => MyCameraController()),
+        ChangeNotifierProvider(create: (_) => ImageCropController()),
       ],
       child: const MainApp(),
     ),
