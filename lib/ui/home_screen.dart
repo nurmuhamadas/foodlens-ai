@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/static/navigation_route.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -75,7 +76,9 @@ class HomeScreen extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            debugPrint("Open Camera");
+                            Navigator.of(
+                              context,
+                            ).pushNamed(NavigationRoute.cameraRoute.name);
                           },
                           child: Center(
                             child: Container(

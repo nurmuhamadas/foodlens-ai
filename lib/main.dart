@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/controllers/my_camera_controller.dart';
 import 'package:foodlens_ai/static/navigation_route.dart';
 import 'package:foodlens_ai/themes/material.dart';
+import 'package:foodlens_ai/ui/camera_screen.dart';
 import 'package:foodlens_ai/ui/home_screen.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => MyCameraController())],
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
@@ -18,7 +26,11 @@ class MainApp extends StatelessWidget {
 
     return MaterialApp(
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
-      routes: {NavigationRoute.mainRoute.name: (context) => HomeScreen()},
+      initialRoute: NavigationRoute.mainRoute.name,
+      routes: {
+        NavigationRoute.mainRoute.name: (context) => HomeScreen(),
+        NavigationRoute.cameraRoute.name: (context) => CameraScreen(),
+      },
     );
   }
 }
