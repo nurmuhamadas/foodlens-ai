@@ -49,11 +49,29 @@ class ImageClassificationService {
     CameraImage cameraImage,
   ) async {
     var isolateModel = InferenceModel(
-      cameraImage,
-      interpreter.address,
-      labels,
-      inputTensor.shape,
-      outputTensor.shape,
+      cameraImage: cameraImage,
+      interpreterAddress: interpreter.address,
+      labels: labels,
+      inputShape: inputTensor.shape,
+      outputShape: outputTensor.shape,
+    );
+
+    ReceivePort responsePort = ReceivePort();
+    isolateInference.sendPort.send(
+      isolateModel..responsePort = responsePort.sendPort,
+    );
+
+    var results = await responsePort.first;
+    return results;
+  }
+
+  Future<Map<String, double>> inferenceImagePath(String imagePath) async {
+    var isolateModel = InferenceModel(
+      imagePath: imagePath,
+      interpreterAddress: interpreter.address,
+      labels: labels,
+      inputShape: inputTensor.shape,
+      outputShape: outputTensor.shape,
     );
 
     ReceivePort responsePort = ReceivePort();

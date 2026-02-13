@@ -7,6 +7,7 @@ import 'package:foodlens_ai/static/navigation_route.dart';
 import 'package:foodlens_ai/themes/material.dart';
 import 'package:foodlens_ai/ui/camera_screen.dart';
 import 'package:foodlens_ai/ui/home_screen.dart';
+import 'package:foodlens_ai/ui/result_screen.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -42,8 +43,9 @@ class MainApp extends StatelessWidget {
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
       initialRoute: NavigationRoute.mainRoute.name,
       routes: {
-        NavigationRoute.mainRoute.name: (context) => HomeScreen(),
-        NavigationRoute.cameraRoute.name: (context) => CameraScreen(),
+        NavigationRoute.mainRoute.name: (context) => const HomeScreen(),
+        NavigationRoute.cameraRoute.name: (context) => const CameraScreen(),
+        NavigationRoute.resultRoute.name: (context) => const ResultScreen(),
       },
     );
   }

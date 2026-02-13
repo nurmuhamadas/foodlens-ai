@@ -30,9 +30,18 @@ class IsolateInference {
     sendPort.send(port.sendPort);
 
     await for (final InferenceModel isolateModel in port) {
-      final cameraImage = isolateModel.cameraImage!;
       final inputShape = isolateModel.inputShape;
-      final imageMatrix = _imagePreProcessing(cameraImage, inputShape);
+      List<List<List<num>>> imageMatrix;
+
+      if (isolateModel.imagePath != null) {
+        imageMatrix = _imagePreProcessingFromPath(
+          isolateModel.imagePath!,
+          inputShape,
+        );
+      } else {
+        final cameraImage = isolateModel.cameraImage!;
+        imageMatrix = _imagePreProcessing(cameraImage, inputShape);
+      }
 
       final input = [imageMatrix];
       final output = [List<int>.filled(isolateModel.outputShape[1], 0)];
@@ -91,6 +100,30 @@ class IsolateInference {
     return imageMatrix;
   }
 
+  static List<List<List<num>>> _imagePreProcessingFromPath(
+    String imagePath,
+    List<int> inputShape,
+  ) {
+    final file = File(imagePath);
+    final bytes = file.readAsBytesSync();
+    image_lib.Image? img = image_lib.decodeImage(bytes);
+
+    image_lib.Image imageInput = image_lib.copyResize(
+      img!,
+      width: inputShape[1],
+      height: inputShape[2],
+    );
+
+    final imageMatrix = List.generate(
+      imageInput.height,
+      (y) => List.generate(imageInput.width, (x) {
+        final pixel = imageInput.getPixel(x, y);
+        return [pixel.r, pixel.g, pixel.b];
+      }),
+    );
+    return imageMatrix;
+  }
+
   Future<void> close() async {
     _isolate.kill();
     _receivePort.close();
@@ -99,17 +132,19 @@ class IsolateInference {
 
 class InferenceModel {
   CameraImage? cameraImage;
+  String? imagePath;
   int interpreterAddress;
   List<String> labels;
   List<int> inputShape;
   List<int> outputShape;
   late SendPort responsePort;
 
-  InferenceModel(
+  InferenceModel({
     this.cameraImage,
-    this.interpreterAddress,
-    this.labels,
-    this.inputShape,
-    this.outputShape,
-  );
+    this.imagePath,
+    required this.interpreterAddress,
+    required this.labels,
+    required this.inputShape,
+    required this.outputShape,
+  });
 }

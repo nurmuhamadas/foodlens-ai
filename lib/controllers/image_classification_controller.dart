@@ -21,6 +21,15 @@ class ImageClassificationController extends ChangeNotifier {
   double? _classificationScore;
   double? get classificationScore => _classificationScore;
 
+  String? _finalName;
+  String? get finalName => _finalName;
+
+  double? _finalScore;
+  double? get finalScore => _finalScore;
+
+  bool _isAnalyzing = false;
+  bool get isAnalyzing => _isAnalyzing;
+
   Future<void> runClassification(CameraImage camera) async {
     if (!_isInitialized) {
       await init();
@@ -30,6 +39,35 @@ class ImageClassificationController extends ChangeNotifier {
       ..sort((a, b) => b.value.compareTo(a.value));
     _classificationName = bestResult.first.key;
     _classificationScore = bestResult.first.value.toDouble();
+    notifyListeners();
+  }
+
+  Future<void> runClassificationFromPath(String imagePath) async {
+    if (!_isInitialized) {
+      await init();
+    }
+    _isAnalyzing = true;
+    notifyListeners();
+
+    try {
+      final result = await _service.inferenceImagePath(imagePath);
+      final bestResult = result.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      _finalName = bestResult.first.key;
+      _finalScore = bestResult.first.value.toDouble();
+    } catch (e) {
+      debugPrint('Error running classification: $e');
+      _finalName = null;
+      _finalScore = null;
+    } finally {
+      _isAnalyzing = false;
+      notifyListeners();
+    }
+  }
+
+  void clearFinalResult() {
+    _finalName = null;
+    _finalScore = null;
     notifyListeners();
   }
 

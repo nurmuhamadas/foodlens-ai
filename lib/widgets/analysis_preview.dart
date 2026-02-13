@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/widgets/score_badge.dart';
 
 class AnalysisPreview extends StatelessWidget {
   final String name;
@@ -48,17 +49,7 @@ class AnalysisPreview extends StatelessWidget {
                     overflow: .ellipsis,
                   ),
                 ),
-                Text(
-                  '${(confidencesScore * 100).toStringAsFixed(2)}% confidence',
-                  style: textTheme.bodyMedium?.copyWith(
-                    overflow: .ellipsis,
-                    color: switch (confidencesScore) {
-                      > 0.8 => Colors.green,
-                      > 0.5 => Colors.yellow,
-                      _ => Colors.red,
-                    },
-                  ),
-                ),
+                ScoreBadge(confidenceScore: confidencesScore),
               ],
             ),
           ),

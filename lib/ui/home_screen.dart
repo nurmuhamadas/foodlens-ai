@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/controllers/image_classification_controller.dart';
 import 'package:foodlens_ai/controllers/image_crop_controller.dart';
 import 'package:foodlens_ai/static/navigation_route.dart';
 import 'package:foodlens_ai/widgets/action_button.dart';
@@ -55,9 +56,10 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             SliverToBoxAdapter(
-              child: Consumer<ImageCropController>(
-                builder: (context, cropController, _) {
+              child: Consumer2<ImageCropController, ImageClassificationController>(
+                builder: (context, cropController, classificationController, _) {
                   final croppedImagePath = cropController.croppedImagePath;
+                  final isAnalyzing = classificationController.isAnalyzing;
 
                   if (croppedImagePath != null) {
                     return Padding(
@@ -130,21 +132,49 @@ class HomeScreen extends StatelessWidget {
                             width: .infinity,
                             height: 56,
                             child: FilledButton(
-                              onPressed: () {
-                                // TODO: Implement analyze functionality
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Analyzing image...'),
-                                  ),
-                                );
-                              },
-                              child: Text(
-                                'Analyze',
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: .bold,
-                                ),
-                              ),
+                              onPressed: isAnalyzing
+                                  ? null
+                                  : () async {
+                                      await classificationController
+                                          .runClassificationFromPath(
+                                            croppedImagePath,
+                                          );
+
+                                      if (!context.mounted) return;
+
+                                      if (classificationController.finalName !=
+                                          null) {
+                                        Navigator.of(context).pushNamed(
+                                          NavigationRoute.resultRoute.name,
+                                        );
+                                      } else {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Failed to analyze image. Please try again.',
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    },
+                              child: isAnalyzing
+                                  ? const SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      'Analyze',
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: .bold,
+                                      ),
+                                    ),
                             ),
                           ),
                         ],
