@@ -67,7 +67,10 @@ class _RecipeDetailScreenContentState
   List<String> _parseInstructions(String instructions) {
     return instructions
         .split(RegExp(r'\r\n|\r|\n'))
-        .where((line) => line.trim().isNotEmpty && !line.contains('Step'))
+        .where(
+          (line) =>
+              line.trim().isNotEmpty && !line.toLowerCase().contains('step'),
+        )
         .toList();
   }
 

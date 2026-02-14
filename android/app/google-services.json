@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "529102137700",
+    "project_id": "foodlens-ai-6c79a",
+    "storage_bucket": "foodlens-ai-6c79a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:529102137700:android:f98382c1577517c7d73271",
+        "android_client_info": {
+          "package_name": "com.example.foodlens_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB1K-mdfTHT34fC99UtWgrBD6QQbbZ5p-k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

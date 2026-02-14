@@ -1,16 +1,22 @@
+import 'dart:io';
 import 'dart:isolate';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
+import 'package:foodlens_ai/services/firebase_ml_service.dart';
 import 'package:foodlens_ai/services/isolate_inference.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 class ImageClassificationService {
+  final FirebaseMlService _firebaseMlService;
+
+  ImageClassificationService(this._firebaseMlService);
+
   late IsolateInference isolateInference;
 
-  final modelPath = 'assets/lite_rt/aiy.tflite';
   final labelsPath = 'assets/lite_rt/labels.txt';
 
+  late File modelFile;
   late Interpreter interpreter;
   late List<String> labels;
   late Tensor inputTensor;
@@ -22,7 +28,8 @@ class ImageClassificationService {
       ..useNnApiForAndroid = true
       ..useMetalDelegateForIOS = true;
 
-    interpreter = await Interpreter.fromAsset(modelPath, options: options);
+    modelFile = await _firebaseMlService.loadModel();
+    interpreter = Interpreter.fromFile(modelFile, options: options);
 
     // Get tensor input shape [1, 224, 224, 3]
     inputTensor = interpreter.getInputTensors().first;
