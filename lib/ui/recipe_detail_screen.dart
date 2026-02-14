@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/controllers/content_generator_controller.dart';
 import 'package:foodlens_ai/controllers/detail_scroll_controller.dart';
 import 'package:foodlens_ai/data/models/recipe_model.dart';
 import 'package:foodlens_ai/widgets/detail_header.dart';
 import 'package:foodlens_ai/widgets/detail_overview.dart';
 import 'package:foodlens_ai/widgets/ingredient_item.dart';
 import 'package:foodlens_ai/widgets/instruction_step.dart';
+import 'package:foodlens_ai/widgets/nutritions_section.dart';
 import 'package:provider/provider.dart';
 
 class RecipeDetailScreen extends StatelessWidget {
@@ -14,8 +16,11 @@ class RecipeDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => DetailScrollController(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => DetailScrollController()),
+        ChangeNotifierProvider(create: (_) => ContentGeneratorController()),
+      ],
       child: _RecipeDetailScreenContent(recipe: recipe),
     );
   }
@@ -42,6 +47,12 @@ class _RecipeDetailScreenContentState
     _scrollController.addListener(() {
       context.read<DetailScrollController>().updateScrollPosition(
         _scrollController.offset,
+      );
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ContentGeneratorController>().generateNutritionFact(
+        widget.recipe.strMeal,
       );
     });
   }
@@ -92,6 +103,11 @@ class _RecipeDetailScreenContentState
                 crossAxisAlignment: .start,
                 children: [
                   DetailOverview(recipe: widget.recipe),
+
+                  _buildSectionHeader(context, title: 'Nutrition Facts'),
+                  const SizedBox(height: 12),
+                  NutritionsSection(),
+                  const SizedBox(height: 24),
 
                   _buildSectionHeader(
                     context,
