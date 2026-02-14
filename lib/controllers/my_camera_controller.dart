@@ -15,9 +15,28 @@ class MyCameraController extends ChangeNotifier {
 
   bool _isProcessing = false;
 
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage;
+
   void initCamera(Function(CameraImage cameraImage)? onImage) async {
+    _errorMessage = null;
+    notifyListeners();
+
     if (_cameras.isEmpty) {
-      _cameras = await availableCameras();
+      try {
+        _cameras = await availableCameras();
+      } on CameraException {
+        _errorMessage =
+            'Unable to access camera. Please check your camera permissions.';
+        notifyListeners();
+        return;
+      }
+    }
+
+    if (_cameras.isEmpty) {
+      _errorMessage = 'No cameras available on this device.';
+      notifyListeners();
+      return;
     }
 
     final previousCameraController = _instance;
@@ -50,7 +69,16 @@ class MyCameraController extends ChangeNotifier {
 
       notifyListeners();
     } on CameraException catch (e) {
-      log('Error initializing camera: $e');
+      if (e.code == 'CameraAccessDenied') {
+        _errorMessage =
+            'Camera permission denied. Please grant camera access in your device settings.';
+      } else if (e.code == 'CameraAccessDeniedWithoutPrompt') {
+        _errorMessage =
+            'Camera permission permanently denied. Please enable camera access in your device settings.';
+      } else {
+        _errorMessage = 'Failed to initialize camera. Please try again.';
+      }
+      notifyListeners();
     }
   }
 
@@ -68,8 +96,7 @@ class MyCameraController extends ChangeNotifier {
     try {
       final XFile file = await _instance!.takePicture();
       return file;
-    } on CameraException catch (e) {
-      log('Error taking picture: $e');
+    } on CameraException {
       return null;
     }
   }

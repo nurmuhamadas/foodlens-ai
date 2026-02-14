@@ -62,12 +62,56 @@ class _CameraScreenState extends State<CameraScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Camera')),
       body: SafeArea(
         child: Consumer2<MyCameraController, ImageCropController>(
           builder: (_, camera, cropController, _) {
+            if (camera.errorMessage != null) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisAlignment: .center,
+                    children: [
+                      Icon(
+                        Icons.camera_alt_outlined,
+                        size: 64,
+                        color: colorScheme.error,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Camera Access Required',
+                        style: textTheme.titleLarge,
+                        textAlign: .center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        camera.errorMessage!,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: .center,
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: () => _initializeCamera(),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Try Again'),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Go Back'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
             if (!camera.isCameraInitialized || camera.instance == null) {
               return const Center(child: CircularProgressIndicator());
             }
