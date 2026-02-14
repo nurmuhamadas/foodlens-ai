@@ -1,7 +1,8 @@
 enum NavigationRoute {
   mainRoute("/"),
   cameraRoute("/camera"),
-  resultRoute("/result");
+  resultRoute("/result"),
+  recipeDetailRoute("/recipe-detail");
 
   final String name;
   const NavigationRoute(this.name);

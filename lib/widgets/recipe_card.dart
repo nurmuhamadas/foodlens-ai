@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foodlens_ai/data/models/recipe_model.dart';
+import 'package:foodlens_ai/ui/recipe_detail_screen.dart';
 
 class RecipeCard extends StatelessWidget {
   final RecipeModel recipe;
@@ -10,22 +11,29 @@ class RecipeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: .circular(48),
-        border: .all(color: Colors.grey.withAlpha(50), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withAlpha(38),
-            spreadRadius: 5,
-            blurRadius: 20,
-            offset: const Offset(0, 3),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RecipeDetailScreen(recipe: recipe),
           ),
-        ],
-      ),
-      child: InkWell(
-        onTap: () {},
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: .circular(48),
+          border: .all(color: Colors.grey.withAlpha(50), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withAlpha(38),
+              spreadRadius: 5,
+              blurRadius: 20,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -36,28 +44,31 @@ class RecipeCard extends StatelessWidget {
                 child: SizedBox(
                   width: 96,
                   height: 96,
-                  child: Image.network(
-                    recipe.formattedImageUrl,
-                    fit: .cover,
-                    loadingBuilder: (_, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        color: Colors.grey[200],
-                        child: const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      );
-                    },
-                    errorBuilder: (_, _, _) {
-                      return Container(
-                        color: Colors.grey[200],
-                        child: Icon(
-                          Icons.restaurant,
-                          color: Colors.grey[400],
-                          size: 32,
-                        ),
-                      );
-                    },
+                  child: Hero(
+                    tag: recipe.formattedImageUrl,
+                    child: Image.network(
+                      recipe.formattedImageUrl,
+                      fit: .cover,
+                      loadingBuilder: (_, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          color: Colors.grey[200],
+                          child: const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        );
+                      },
+                      errorBuilder: (_, _, _) {
+                        return Container(
+                          color: Colors.grey[200],
+                          child: Icon(
+                            Icons.restaurant,
+                            color: Colors.grey[400],
+                            size: 32,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -117,7 +128,15 @@ class RecipeCard extends StatelessWidget {
                         }).toList(),
                       ),
 
-                    if (recipe.tagsList.isEmpty) _buildTag("Special"),
+                    if (recipe.tagsList.isEmpty)
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          _buildTag('Special'),
+                          _buildTag('Easy Prep'),
+                        ],
+                      ),
                   ],
                 ),
               ),
