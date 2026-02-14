@@ -54,6 +54,7 @@ class MainApp extends StatelessWidget {
     return MaterialApp(
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
       initialRoute: NavigationRoute.mainRoute.name,
+      debugShowCheckedModeBanner: false,
       routes: {
         NavigationRoute.mainRoute.name: (context) => const HomeScreen(),
         NavigationRoute.cameraRoute.name: (context) => const CameraScreen(),
