@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:foodlens_ai/controllers/image_classification_controller.dart';
 import 'package:foodlens_ai/controllers/recipe_controller.dart';
 import 'package:foodlens_ai/data/models/recipe_model.dart';
 import 'package:foodlens_ai/static/recipe_list_result.dart';
@@ -21,7 +22,11 @@ class _RecipeListState extends State<RecipeList> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<RecipeController>().searchRecipes(widget.foodName);
+      final score =
+          context.read<ImageClassificationController>().finalScore ?? 0;
+      if (score > 0.15) {
+        context.read<RecipeController>().searchRecipes(widget.foodName);
+      }
     });
   }
 
@@ -29,7 +34,9 @@ class _RecipeListState extends State<RecipeList> {
   void didUpdateWidget(covariant RecipeList oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.foodName != widget.foodName) {
+    final score = context.read<ImageClassificationController>().finalScore ?? 0;
+
+    if (oldWidget.foodName != widget.foodName && score > 0.15) {
       context.read<RecipeController>().searchRecipes(widget.foodName);
     }
   }
