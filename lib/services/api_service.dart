@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/widgets.dart';
 import 'package:foodlens_ai/data/exceptions/api_exception.dart';
 import 'package:foodlens_ai/data/models/recipe_response.dart';
 import 'package:http/http.dart' as http;
@@ -24,7 +23,6 @@ class ApiService {
 
       throw _handleStatusCode(response.statusCode);
     } on Exception catch (e) {
-      debugPrint(e.toString());
       throw _handleError(e);
     }
   }

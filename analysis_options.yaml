@@ -1,1 +1,12 @@
 include: package:flutter_lints/flutter.yaml
+linter:
+  rules:
+    - unreachable_from_main
+    - avoid_unused_constructor_parameters
+analyzer:
+  errors:
+    unused_element: error
+    unused_local_variable: error
+    unused_field: error
+    unused_import: error
+    dead_code: error

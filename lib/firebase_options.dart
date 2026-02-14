@@ -65,5 +65,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'foodlens-ai-6c79a.firebasestorage.app',
     iosBundleId: 'com.example.foodlensAi',
   );
-
 }

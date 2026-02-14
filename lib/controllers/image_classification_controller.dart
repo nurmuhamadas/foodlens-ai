@@ -56,7 +56,6 @@ class ImageClassificationController extends ChangeNotifier {
       _finalName = bestResult.first.key;
       _finalScore = bestResult.first.value.toDouble();
     } catch (e) {
-      debugPrint('Error running classification: $e');
       _finalName = null;
       _finalScore = null;
     } finally {

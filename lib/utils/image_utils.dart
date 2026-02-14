@@ -18,10 +18,11 @@ class ImageUtils {
   // Converts a [CameraImage] in BGRA888 format to [imageLib.Image] in RGB format
   static image_lib.Image convertBGRA8888ToImage(CameraImage cameraImage) {
     image_lib.Image img = image_lib.Image.fromBytes(
-        width: cameraImage.planes[0].width!,
-        height: cameraImage.planes[0].height!,
-        bytes: cameraImage.planes[0].bytes.buffer,
-        order: image_lib.ChannelOrder.bgra);
+      width: cameraImage.planes[0].width!,
+      height: cameraImage.planes[0].height!,
+      bytes: cameraImage.planes[0].bytes.buffer,
+      order: image_lib.ChannelOrder.bgra,
+    );
     return img;
   }
 

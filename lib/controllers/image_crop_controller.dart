@@ -48,8 +48,6 @@ class ImageCropController extends ChangeNotifier {
       if (croppedFile != null) {
         _croppedImagePath = croppedFile.path;
       }
-    } catch (e) {
-      debugPrint('Error cropping image: $e');
     } finally {
       _isCropping = false;
       notifyListeners();
